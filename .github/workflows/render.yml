@@ -59,6 +59,13 @@ jobs:
       - name: Generate placeholder sounds and music bed
         run: npm run sfx
 
+      - name: Ensure silent voice.mp3 exists when rendering without MP3
+        run: |
+          if [ ! -f public/voice.mp3 ]; then
+            mkdir -p public
+            ffmpeg -y -f lavfi -i anullsrc=r=44100:cl=mono -t 10 -q:a 9 public/voice.mp3
+          fi
+
       # Do NOT run `npm run script` here: it would overwrite the retimed sentenceTimes. Commit src/data/tape.json after `npm run retime`.
       - name: Derive sound cues from the animation events
         run: npm run cues
