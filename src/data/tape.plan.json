@@ -1,0 +1,34 @@
+{
+  "meta": { "id": "tape", "fps": 30, "width": 720, "height": 1280, "voiceFile": "voice.mp3", "bedFile": "music/bed.mp3" },
+  "scenes": [
+    { "id": "hook", "component": "TapeHook", "sentences": [0, 1],
+      "visual": { "setup": "exterior", "scale": "macro", "camera": "low-angle-macro", "palette": "night-blue", "background": "dark-room", "subject": "tape-roll", "light": "blue-glow", "style": "lit-3d" },
+      "phenomena": [ { "sound": "tape rip crackle (bed + ticks)", "driver": "peel speed (curves.peel)" }, { "sound": "tiny air-discharge snaps", "driver": "each blue flicker on the peel line" } ] },
+    { "id": "charge", "component": "TapeCharge", "sentences": [2, 5], "xf": 0.35, "xfStyle": "whip",
+      "visual": { "setup": "molecular", "scale": "micro", "camera": "orbit-front", "palette": "violet-teal", "background": "void-grid", "subject": "atom-lattices", "light": "cool-key", "style": "lit-3d" },
+      "phenomena": [ { "sound": "sticky tape clinging, then ripping apart", "driver": "gap width between the lattices" }, { "sound": "static ticks", "driver": "each electron landing on the other surface" } ] },
+    { "id": "field", "component": "TapeField", "sentences": [6, 7], "xf": 0.4, "xfStyle": "wipe",
+      "visual": { "setup": "diagram", "scale": "abstract", "camera": "flat-front", "palette": "navy-amber", "background": "blueprint-grid", "subject": "plates-and-graph", "light": "none", "style": "flat-2d" },
+      "phenomena": [ { "sound": "peeling crackle speeding up", "driver": "how fast the gap widens" }, { "sound": "rising electrical hum (sonification)", "driver": "field strength (curves.hum)" } ] },
+    { "id": "spark", "component": "TapeSpark", "sentences": [8, 11], "xf": 0.3, "xfStyle": "flash",
+      "visual": { "setup": "gap-section", "scale": "micro", "camera": "side-on-wide", "palette": "slate-electric", "background": "dark-slate", "subject": "electrons-and-air", "light": "flash-blue", "style": "lit-3d" },
+      "phenomena": [ { "sound": "air-discharge snap", "driver": "each electron-air collision flash" }, { "sound": "electrical hum", "driver": "field strength (curves.hum)" } ] },
+    { "id": "vacuum", "component": "TapeVacuum", "sentences": [12, 13], "xf": 0.5, "xfStyle": "fade",
+      "visual": { "setup": "vacuum-chamber", "scale": "macro-to-micro", "camera": "orbit-then-cut", "palette": "graphite-violet", "background": "lab-bench", "subject": "bell-jar", "light": "violet-white", "style": "lit-3d" },
+      "phenomena": [ { "sound": "vacuum pump draining the air", "driver": "air molecules leaving the jar" }, { "sound": "radiation-detector clicks", "driver": "each full-speed electron hitting the surface (X-ray burst)" } ] },
+    { "id": "outro", "component": "TapeOutro", "sentences": [14, 14], "xf": 0.3, "xfStyle": "whip",
+      "visual": { "setup": "exterior", "scale": "macro", "camera": "pull-back-wide", "palette": "night-blue", "background": "dark-room", "subject": "tape-roll", "light": "blue-glow", "style": "lit-3d" },
+      "phenomena": [ { "sound": "tape rip crackle", "driver": "peel speed (curves.peel)" }, { "sound": "air-discharge snaps", "driver": "each blue flicker" } ] }
+  ],
+  "overlays": [
+    { "type": "pill", "sentence": 12, "offset": 2.0, "dur": 1.8, "x": 0.5, "y": 0.2, "text": "No air" },
+    { "type": "pill", "sentence": 13, "offset": 2.6, "dur": 1.9, "x": 0.5, "y": 0.2, "text": "X-rays (symbolic)" }
+  ],
+  "curves": {
+    "peel": [ { "sentence": 0, "v": 0.55 }, { "sentence": 1, "v": 0.6 }, { "sentence": 2, "v": 0.15 }, { "sentence": 3, "v": 0.45 }, { "sentence": 4, "v": 0.2 },
+              { "sentence": 6, "v": 0.35 }, { "sentence": 8, "v": 0.1 }, { "sentence": 12, "v": 0.35 }, { "sentence": 13, "v": 0.15 }, { "sentence": 14, "v": 0.6 }, { "sentence": 15, "v": 0.0 } ],
+    "hum":  [ { "sentence": 0, "v": 0.0 }, { "sentence": 6, "v": 0.15 }, { "sentence": 7, "v": 0.5 }, { "sentence": 8, "v": 0.7 }, { "sentence": 11, "v": 0.8 },
+              { "sentence": 12, "v": 0.8 }, { "sentence": 13, "v": 0.0 }, { "sentence": 15, "v": 0.0 } ]
+  },
+  "heroes": [ { "sentence": 10, "offset": 1.7 }, { "sentence": 13, "offset": 3.0 } ]
+}
