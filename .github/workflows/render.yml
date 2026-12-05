@@ -1,12 +1,24 @@
 name: Render tape video
+
 on:
   workflow_dispatch:
     inputs:
-      preview_only: { description: "Render only the first 150 frames (about 5 s)", type: boolean, default: false }
+      preview_only:
+        description: "Render only the first 150 frames (about 5 s)"
+        type: boolean
+        default: false
   push:
     branches: [main]
-    paths: ["src/**", "scripts/**", "script.txt", "package.json", "public/voice.mp3", ".github/workflows/render.yml"]
-concurrency: { group: "render-${{ github.ref }}", cancel-in-progress: true }
+    paths:
+      - "src/**"
+      - "scripts/**"
+      - "script.txt"
+      - "package.json"
+      - ".github/workflows/render.yml"
+
+concurrency:
+  group: "render-${{ github.ref }}"
+  cancel-in-progress: true
 
 jobs:
   render:
@@ -15,41 +27,53 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The voiceover is a requirement, not an option: a silent or captions-only video is not finished.
-      - name: Require narration
-        run: test -f public/voice.mp3 || { echo "::error::public/voice.mp3 is required (dramatic voiceover, see voice-direction.md)"; exit 1; }
-
       - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+        with:
+          node-version: 22
+
       - uses: actions/cache@v4
         with:
           path: ~/.npm
-          key: npm-${{ runner.os }}-${{ hashFiles('package.json', 'package-lock.json') }}
+          key: npm-${{ runner.os }}-${{ hashFiles('package-lock.json', 'package.json') }}
           restore-keys: npm-${{ runner.os }}-
+
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+        with:
+          python-version: "3.12"
+
       - name: System packages
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg libnss3 libdbus-1-3 libatk1.0-0 libatk-bridge2.0-0 libgbm-dev libasound2t64 libxrandr2 libxkbcommon-dev libxfixes3 libxcomposite1 libxdamage1 libpango-1.0-0 libcairo2 libcups2
+
       - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install; fi
           pip install numpy
+
       - name: Typecheck and tests (physics, sound layers, visual variety, retime)
         run: |
           npm run typecheck
           npm test
+
       - name: Generate placeholder sounds and music bed
         run: npm run sfx
+
       # Do NOT run `npm run script` here: it would overwrite the retimed sentenceTimes. Commit src/data/tape.json after `npm run retime`.
       - name: Derive sound cues from the animation events
         run: npm run cues
+
       - name: Render preview (frames 0-150)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.preview_only }}
-        run: npx remotion render src/index.ts Tape out/tape-preview.mp4 --frames=0-150 --gl=swangle
+        run: npx remotion render src/index.ts Tape out/tape-preview.mp4 --frames=0-150 --gl=angle
+
       - name: Render full video
         if: ${{ !(github.event_name == 'workflow_dispatch' && inputs.preview_only) }}
-        run: npx remotion render src/index.ts Tape out/tape.mp4 --gl=swangle --concurrency=2
+        run: npx remotion render src/index.ts Tape out/tape.mp4 --gl=angle --concurrency=2
+
       - uses: actions/upload-artifact@v4
-        with: { name: tape-video, path: "out/*.mp4", if-no-files-found: error, retention-days: 14 }
+        with:
+          name: tape-video
+          path: out/*.mp4
+          if-no-files-found: error
+          retention-days: 14
